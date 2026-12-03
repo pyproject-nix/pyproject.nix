@@ -1058,6 +1058,51 @@ fix (self: {
           expected = false;
         };
 
+        # Compatible release, as used in the wild by e.g. ddtrace:
+        # `bytecode>=0.14.0; python_version ~= "3.11.0"`
+        testCompatibleReleaseMatch = {
+          input = {
+            environ = self.mkEnviron.testPython311Darwin.expected;
+            markers = pep508.parseMarkers "python_version ~= \"3.11.0\"";
+          };
+          expected = true;
+        };
+
+        testCompatibleReleaseNoMatch = {
+          input = {
+            environ = self.mkEnviron.testPython38Linux.expected;
+            markers = pep508.parseMarkers "python_version ~= \"3.11.0\"";
+          };
+          expected = false;
+        };
+
+        # `~= 3.10` means `>= 3.10, == 3.*`
+        testCompatibleReleaseMinor = {
+          input = {
+            environ = self.mkEnviron.testPython311Darwin.expected;
+            markers = pep508.parseMarkers "python_full_version ~= '3.10'";
+          };
+          expected = true;
+        };
+
+        testCompatibleReleaseCompound = {
+          input = {
+            environ = self.mkEnviron.testPython311Darwin.expected;
+            markers = pep508.parseMarkers "python_version ~= '3.12.0' or python_version ~= '3.11.0'";
+          };
+          expected = true;
+        };
+
+        # PEP-508 has no `~=` semantics for non-version operands
+        testCompatibleReleaseString = {
+          input = {
+            environ = self.mkEnviron.testPython311Darwin.expected;
+            markers = pep508.parseMarkers "os_name ~= 'posix'";
+          };
+          expectedError.type = "ThrownError";
+          expectedError.msg = "operator '~=' requires PEP-440 version operands";
+        };
+
         testMarkerWithMultipleExtra = {
           input = {
             environ = self.mkEnviron.testPython38Linux.expected // {

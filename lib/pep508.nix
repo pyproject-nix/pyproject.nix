@@ -105,6 +105,10 @@ let
     "<" = a: b: a < b;
     ">" = a: b: a > b;
     "===" = a: b: a == b;
+    # Compatible release (`~=`) only has PEP-440 version semantics, which are handled by
+    # pep440.comparators. For non-version operands PEP-508 falls back to Python's behaviour,
+    # and Python has no `~=` operator, so this is an error.
+    "~=" = a: b: throw "pep508: operator '~=' requires PEP-440 version operands, got '${a}' and '${b}'";
   };
 
   # Special case comparators for the `extra` environment field
@@ -136,6 +140,12 @@ let
 
     ">" =
       a: b: if isAttrs a && isAttrs b then pep440.comparators.">" a b else (a.str or a) > (b.str or b);
+    "~=" =
+      a: b:
+      if isAttrs a && isAttrs b then
+        pep440.comparators."~=" a b
+      else
+        comparators."~=" (a.str or a) (b.str or b);
     "===" = a: b: a == b;
   };
 
