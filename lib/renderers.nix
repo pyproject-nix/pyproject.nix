@@ -284,6 +284,11 @@ in
       # Optional description
       optionalAttrs (project' ? description) { inherit (project') description; }
     //
+      # PEP 639: `license` is an SPDX license expression string.
+      optionalAttrs (isString (project'.license or null)) {
+        license = licensesBySpdxId.${project'.license} or project'.license;
+      }
+    //
       # Optional license
       optionalAttrs (project' ? license.text) (
         assert !(project'.license ? file);
