@@ -92,6 +92,11 @@ in
           inherit (from) pname version;
           inherit (prev) passthru;
 
+          # The package is nixpkgs' build, so its license, description and the
+          # rest of its metadata still hold. outputsToInstall names the source
+          # package's outputs, which this derivation does not have.
+          meta = removeAttrs (from.meta or { }) [ "outputsToInstall" ];
+
           nativeBuildInputs = [
             nixpkgsPython.pythonOnBuildForHost
           ];
