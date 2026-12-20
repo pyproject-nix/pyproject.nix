@@ -20,6 +20,27 @@ let
 
 in
 {
+  nixpkgsPrebuilt = {
+    testKeepsMeta =
+      let
+        from = python.pkgs.pip;
+        drv = hacks.nixpkgsPrebuilt {
+          inherit from;
+          prev = pythonSet.pip;
+        };
+      in
+      {
+        expr = {
+          inherit (drv.meta) license description;
+          outputsToInstall = drv.meta ? outputsToInstall && drv.meta.outputsToInstall != [ "out" ];
+        };
+        expected = {
+          inherit (from.meta) license description;
+          outputsToInstall = false;
+        };
+      };
+  };
+
   toNixpkgs = {
     testList =
       let

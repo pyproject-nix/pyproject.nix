@@ -171,6 +171,42 @@ rec {
         expected = "Proprietary";
       };
 
+    # PEP 639: a license expression string, mapped like `license.text`
+    testPep639License =
+      let
+        fixture = fixtures."pdm.toml" // {
+          project = fixtures."pdm.toml".project // {
+            license = "Apache-2.0";
+          };
+        };
+        attrs = renderers.buildPythonPackage {
+          project = loadPyproject { pyproject = fixture; };
+          python = mocks.cpythonLinux38;
+        };
+      in
+      {
+        expr = attrs.meta.license;
+        expected = lib.licenses.asl20;
+      };
+
+    # PEP 639: an expression with no single SPDX entry is passed through verbatim
+    testPep639Expression =
+      let
+        fixture = fixtures."pdm.toml" // {
+          project = fixtures."pdm.toml".project // {
+            license = "MIT OR Apache-2.0";
+          };
+        };
+        attrs = renderers.buildPythonPackage {
+          project = loadPyproject { pyproject = fixture; };
+          python = mocks.cpythonLinux38;
+        };
+      in
+      {
+        expr = attrs.meta.license;
+        expected = "MIT OR Apache-2.0";
+      };
+
     testPdmWithMaps = {
       expr = clearDrvInputs (
         renderers.buildPythonPackage {
